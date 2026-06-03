@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cyber-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+    <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Dark backdrop to ensure high-contrast neon visibility on all browser themes -->
+  <rect width="512" height="512" rx="128" fill="#040815" stroke="url(#cyber-grad)" stroke-width="24" />
+  
+  <!-- Outer Hexagon Frame -->
+  <path d="M 256 56 L 429 156 L 429 356 L 256 456 L 83 356 L 83 156 Z" fill="none" stroke="url(#cyber-grad)" stroke-width="20" stroke-linejoin="round" filter="url(#neon-glow)" />
+
+  <!-- Stylized Interlocking BM Monogram -->
+  <g fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)">
+    <!-- B & M Shared Backbone Stems -->
+    <path d="M 170 170 L 170 342" />
+    <path d="M 256 170 L 256 342" />
+    <path d="M 342 170 L 342 342" />
+    
+    <!-- B Loops (Left half) -->
+    <path d="M 170 170 Q 220 170 256 210 Q 220 256 170 256" />
+    <path d="M 170 256 Q 220 256 256 298 Q 220 342 170 342" />
+    
+    <!-- M Diagonals (Right half) -->
+    <path d="M 256 170 L 299 256 L 342 170" />
+  </g>
+</svg>
