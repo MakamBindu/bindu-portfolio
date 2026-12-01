@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { GraduationCap, Award, Brain, Rocket, Code2, Users, HelpCircle } from 'lucide-react';
+import { GraduationCap, Award, Brain, Rocket, Code2, Users } from 'lucide-react';
 import { portfolioConfig } from '../config/portfolioConfig';
 
 export default function About() {

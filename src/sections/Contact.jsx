@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Send, Terminal, ShieldAlert, Award, FileText, Download, Eye } from 'lucide-react';
+import { Mail, Send, Terminal, ShieldAlert, Download, Eye } from 'lucide-react';
 import { portfolioConfig } from '../config/portfolioConfig';
 
 const GithubIcon = ({ className }) => (
@@ -26,55 +26,130 @@ const CodeChefIcon = ({ className }) => (
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
-  const [status, setStatus] = useState('idle'); // idle, sending, success, error
+  const [status, setStatus] = useState('idle'); // idle, sending, success, error, fallback
+  const [errorMessage, setErrorMessage] = useState('');
   const [copiedType, setCopiedType] = useState('');
+
+  const web3formsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+  const customEndpoint = (
+    import.meta.env.VITE_CONTACT_FORM_ENDPOINT ||
+    portfolioConfig.socials.contactFormEndpoint ||
+    ''
+  ).trim();
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (status === 'error') {
+      setStatus('idle');
+      setErrorMessage('');
+    }
   };
 
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
+    if (status === 'sending') return;
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedSubject = formData.subject.trim();
+    const trimmedMessage = formData.message.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.name || !formData.email || !formData.message || !formData.subject || !emailRegex.test(formData.email)) {
+
+    if (!trimmedName) {
+      setErrorMessage('Please enter your full name.');
       setStatus('error');
-      setTimeout(() => setStatus('idle'), 3000);
+      return;
+    }
+    if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+      setErrorMessage('Please enter a valid email address.');
+      setStatus('error');
+      return;
+    }
+    if (!trimmedSubject) {
+      setErrorMessage('Please enter a subject for your message.');
+      setStatus('error');
+      return;
+    }
+    if (!trimmedMessage) {
+      setErrorMessage('Please enter your message before sending.');
+      setStatus('error');
       return;
     }
 
+    setErrorMessage('');
     setStatus('sending');
 
-    // Check if email endpoint is configured
-    if (portfolioConfig.socials.contactFormEndpoint) {
-      fetch(portfolioConfig.socials.contactFormEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(formData)
-      })
-      .then((res) => {
+    if (web3formsKey) {
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            access_key: web3formsKey,
+            name: trimmedName,
+            email: trimmedEmail,
+            subject: trimmedSubject,
+            message: trimmedMessage,
+            from_name: `${portfolioConfig.personalInfo.name} Portfolio`,
+            replyto: trimmedEmail
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.success) {
+          setStatus('success');
+          setFormData({ name: '', email: '', subject: '', message: '' });
+          setTimeout(() => setStatus('idle'), 6000);
+        } else {
+          setErrorMessage(data.message || 'Email delivery failed. Please try again or email directly.');
+          setStatus('error');
+        }
+      } catch {
+        setErrorMessage('Network error while sending message. Please check your connection and try again.');
+        setStatus('error');
+      }
+      return;
+    }
+
+    if (customEndpoint) {
+      try {
+        const res = await fetch(customEndpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            subject: trimmedSubject,
+            message: trimmedMessage,
+            _replyto: trimmedEmail
+          })
+        });
+
         if (res.ok) {
           setStatus('success');
           setFormData({ name: '', email: '', subject: '', message: '' });
-          setTimeout(() => setStatus('idle'), 5000);
+          setTimeout(() => setStatus('idle'), 6000);
         } else {
+          const data = await res.json().catch(() => ({}));
+          setErrorMessage(data.error || data.message || 'Email delivery failed. Please try again or email directly.');
           setStatus('error');
-          setTimeout(() => setStatus('idle'), 3000);
         }
-      })
-      .catch(() => {
+      } catch {
+        setErrorMessage('Network error while sending message. Please check your connection and try again.');
         setStatus('error');
-        setTimeout(() => setStatus('idle'), 3000);
-      });
-    } else {
-      // Clear sending status and switch to transparent fallback UI
-      setTimeout(() => {
-        setStatus('fallback');
-      }, 1000);
+      }
+      return;
     }
+
+    // No email service key/endpoint configured yet — do not simulate success
+    setStatus('fallback');
   };
 
   const handleCopy = (text, type, e) => {
@@ -320,94 +395,111 @@ export default function Contact() {
               <span>STATUS: ONLINE</span>
             </div>
 
-            <form onSubmit={handleFormSubmit} className="space-y-6">
-              {/* Name */}
+            <form onSubmit={handleFormSubmit} noValidate className="space-y-6">
+              {/* Full Name */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-gray-400 block">Sender Name :~$</label>
+                <label htmlFor="contact-name" className="text-xs font-mono text-gray-400 block">
+                  Full Name <span className="text-cyber-pink">*</span>
+                </label>
                 <input
+                  id="contact-name"
                   type="text"
                   name="name"
+                  required
+                  aria-required="true"
                   value={formData.name}
                   onChange={handleInputChange}
-                  placeholder="Your Name"
-                  disabled={status === 'sending' || status === 'success'}
-                  className="w-full bg-black/40 border border-white/10 focus:border-cyber-purple rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:shadow-[0_0_15px_rgba(192,132,252,0.15)] transition-all font-sans"
+                  placeholder="Enter your full name"
+                  disabled={status === 'sending'}
+                  className="w-full bg-black/40 border border-white/10 focus:border-cyber-purple rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:shadow-[0_0_15px_rgba(192,132,252,0.15)] transition-all font-sans disabled:opacity-60"
                 />
               </div>
 
-              {/* Email */}
+              {/* Email Address */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-gray-400 block">Return Address (Email) :~$</label>
+                <label htmlFor="contact-email" className="text-xs font-mono text-gray-400 block">
+                  Email Address <span className="text-cyber-pink">*</span>
+                </label>
                 <input
+                  id="contact-email"
                   type="email"
                   name="email"
+                  required
+                  aria-required="true"
                   value={formData.email}
                   onChange={handleInputChange}
-                  placeholder="user@domain.com"
-                  disabled={status === 'sending' || status === 'success'}
-                  className="w-full bg-black/40 border border-white/10 focus:border-cyber-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:shadow-[0_0_15px_rgba(34,211,238,0.15)] transition-all font-sans"
+                  placeholder="you@company.com"
+                  disabled={status === 'sending'}
+                  className="w-full bg-black/40 border border-white/10 focus:border-cyber-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:shadow-[0_0_15px_rgba(34,211,238,0.15)] transition-all font-sans disabled:opacity-60"
                 />
               </div>
 
-              {/* Subject Field */}
+              {/* Subject */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-gray-400 block">Subject Payload :~$</label>
-                <select
+                <label htmlFor="contact-subject" className="text-xs font-mono text-gray-400 block">
+                  Subject <span className="text-cyber-pink">*</span>
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
                   name="subject"
+                  list="contact-subject-options"
+                  required
+                  aria-required="true"
                   value={formData.subject}
                   onChange={handleInputChange}
-                  disabled={status === 'sending' || status === 'success'}
-                  className="w-full bg-black/40 border border-white/10 focus:border-cyber-cyan rounded-xl px-4 py-3 text-sm text-gray-300 focus:outline-none focus:shadow-[0_0_15px_rgba(34,211,238,0.15)] transition-all font-mono"
-                >
-                  <option value="" disabled className="bg-[#050914] text-gray-500">Select inquiry subject...</option>
-                  <option value="Internship Opportunity" className="bg-[#050914] text-white">Internship Opportunity</option>
-                  <option value="Project Collaboration" className="bg-[#050914] text-white">Project Collaboration</option>
-                  <option value="General Inquiry" className="bg-[#050914] text-white">General Inquiry</option>
-                </select>
+                  placeholder="e.g. Internship Opportunity, Project Collaboration"
+                  disabled={status === 'sending'}
+                  className="w-full bg-black/40 border border-white/10 focus:border-cyber-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:shadow-[0_0_15px_rgba(34,211,238,0.15)] transition-all font-sans disabled:opacity-60"
+                />
+                <datalist id="contact-subject-options">
+                  <option value="Internship Opportunity" />
+                  <option value="Project Collaboration" />
+                  <option value="Full Stack Role Inquiry" />
+                  <option value="General Inquiry" />
+                </datalist>
               </div>
 
               {/* Message */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-gray-400 block">Message Body Payload :~$</label>
+                <label htmlFor="contact-message" className="text-xs font-mono text-gray-400 block">
+                  Message <span className="text-cyber-pink">*</span>
+                </label>
                 <textarea
+                  id="contact-message"
                   name="message"
+                  required
+                  aria-required="true"
                   value={formData.message}
                   onChange={handleInputChange}
                   rows="4"
                   placeholder="Tell me about your opportunity, project, or collaboration."
-                  disabled={status === 'sending' || status === 'success'}
-                  className="w-full bg-black/40 border border-white/10 focus:border-cyber-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:shadow-[0_0_15px_rgba(34,211,238,0.15)] transition-all font-sans resize-none"
+                  disabled={status === 'sending'}
+                  className="w-full bg-black/40 border border-white/10 focus:border-cyber-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:shadow-[0_0_15px_rgba(34,211,238,0.15)] transition-all font-sans resize-none disabled:opacity-60"
                 />
               </div>
 
               {/* Form Actions */}
-              <div className="pt-2">
-                <AnimatePresence mode="wait">
-                  {status === 'idle' && (
-                    <motion.button
-                      type="submit"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyber-purple to-cyber-cyan text-white font-medium flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(192,132,252,0.4)] active:scale-98 transition-all cursor-pointer text-sm"
-                    >
-                      Dispatch Comms Envelope
+              <div className="pt-2 space-y-3">
+                <button
+                  type="submit"
+                  disabled={status === 'sending'}
+                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyber-purple to-cyber-cyan text-white font-medium flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(192,132,252,0.4)] active:scale-98 transition-all cursor-pointer text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {status === 'sending' ? (
+                    <>
+                      <Terminal className="w-4 h-4 animate-spin" />
+                      <span>Sending Message...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Send Message</span>
                       <Send className="w-4 h-4" />
-                    </motion.button>
+                    </>
                   )}
+                </button>
 
-                  {status === 'sending' && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="w-full py-3.5 rounded-xl bg-cyber-purple/20 border border-cyber-purple/40 text-cyber-purple text-xs font-mono flex items-center justify-center gap-2.5 shadow-[0_0_15px_rgba(192,132,252,0.1)]"
-                    >
-                      <Terminal className="w-4 h-4 animate-spin text-cyber-purple" />
-                      <span>DISPATCHING COMMS PACKET... COMMENCING SHIELD HANDSHAKE</span>
-                    </motion.div>
-                  )}
-
+                <AnimatePresence mode="wait">
                   {status === 'success' && (
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
@@ -416,10 +508,10 @@ export default function Contact() {
                       className="w-full py-4 rounded-xl bg-cyber-green/20 border border-cyber-green/40 text-cyber-green text-xs font-mono flex flex-col items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(52,211,153,0.15)] text-center px-4"
                     >
                       <div className="flex items-center gap-1.5 font-bold">
-                        <span>✓ Transmission Received</span>
+                        <span>✓ Message Delivered</span>
                       </div>
-                      <div className="text-[10px] text-gray-400 font-sans mt-0.5">
-                        Thank you. I'll get back to you soon.
+                      <div className="text-[10px] text-gray-300 font-sans mt-0.5">
+                        Thank you for reaching out. Your message has been sent to {portfolioConfig.socials.email}.
                       </div>
                     </motion.div>
                   )}
@@ -429,10 +521,11 @@ export default function Contact() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="w-full py-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono flex items-center justify-center gap-2"
+                      role="alert"
+                      className="w-full p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono flex items-center gap-2"
                     >
-                      <ShieldAlert className="w-4 h-4" />
-                      <span>TRANSMISSION REFUSED: REQUIRED PAYLOAD FIELDS NULL.</span>
+                      <ShieldAlert className="w-4 h-4 flex-shrink-0" />
+                      <span>{errorMessage || 'Unable to send message. Please check your inputs and try again.'}</span>
                     </motion.div>
                   )}
 
@@ -441,45 +534,47 @@ export default function Contact() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
+                      role="alert"
                       className="w-full p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 text-gray-300 text-xs font-mono flex flex-col gap-3 shadow-[0_0_15px_rgba(245,158,11,0.15)]"
                     >
                       <div className="flex items-center gap-2 text-amber-400 font-bold">
-                        <ShieldAlert className="w-4 h-4" />
-                        <span>EMAIL ROUTER SERVER UNLINKED // FALLBACK ACTIVE</span>
+                        <ShieldAlert className="w-4 h-4 flex-shrink-0" />
+                        <span>EMAIL SERVICE NOT CONFIGURED YET</span>
                       </div>
-                      <p className="text-[10px] text-gray-400 font-sans leading-relaxed">
-                        No direct API email endpoint is linked yet. To ensure your message is delivered and not lost, please choose a secure transmission option below:
+                      <p className="text-[11px] text-gray-300 font-sans leading-relaxed">
+                        Direct inbox delivery requires configuring <code className="text-cyber-cyan">VITE_WEB3FORMS_ACCESS_KEY</code> or <code className="text-cyber-cyan">VITE_CONTACT_FORM_ENDPOINT</code>. You can still send this message immediately using your email app or copy it below:
                       </p>
-                      <div className="grid grid-cols-2 gap-2 mt-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
                         <button
                           type="button"
                           onClick={() => {
-                            const subject = encodeURIComponent(formData.subject || "Inquiry");
+                            const subject = encodeURIComponent(formData.subject || 'Portfolio Inquiry');
                             const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`);
                             window.location.href = `mailto:${portfolioConfig.socials.email}?subject=${subject}&body=${body}`;
                           }}
-                          className="py-2 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/30 text-white font-mono text-[10px] hover:shadow-[0_0_10px_rgba(245,158,11,0.2)] transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                          className="py-2 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/30 text-white font-mono text-[10px] transition-all cursor-pointer flex items-center justify-center gap-1.5"
                         >
-                          Send via Mail Link
+                          Send via Email App
                         </button>
                         <button
                           type="button"
                           onClick={() => {
                             const fullMsg = `Name: ${formData.name}\nEmail: ${formData.email}\nSubject: ${formData.subject}\nMessage: ${formData.message}`;
                             navigator.clipboard.writeText(fullMsg);
-                            alert("Comms message copied to clipboard! You can paste it directly in your email client.");
+                            setCopiedType('fallback');
+                            setTimeout(() => setCopiedType(''), 2000);
                           }}
                           className="py-2 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 font-mono text-[10px] transition-all cursor-pointer flex items-center justify-center gap-1.5"
                         >
-                          Copy Message Text
+                          {copiedType === 'fallback' ? 'Copied!' : 'Copy Message Text'}
                         </button>
                       </div>
                       <button
                         type="button"
                         onClick={() => setStatus('idle')}
-                        className="text-[9px] text-gray-500 hover:text-white transition-colors text-center mt-1 underline cursor-pointer"
+                        className="text-[10px] text-gray-400 hover:text-white transition-colors text-center mt-1 underline cursor-pointer"
                       >
-                        Reset Form & Edit
+                        Dismiss
                       </button>
                     </motion.div>
                   )}

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { Home, User, Cpu, FolderGit2, History, ShieldCheck, BarChart3, Mail } from 'lucide-react';
+import { Home, User, Cpu, FolderGit2, History, ShieldCheck, Code2, Mail } from 'lucide-react';
 
 const dockItems = [
   { label: 'Home', icon: Home, targetId: 'home' },
@@ -9,16 +9,22 @@ const dockItems = [
   { label: 'Projects', icon: FolderGit2, targetId: 'projects' },
   { label: 'Experience', icon: History, targetId: 'experience' },
   { label: 'Certs', icon: ShieldCheck, targetId: 'certifications' },
-  { label: 'Stats', icon: BarChart3, targetId: 'stats' },
+  { label: 'Profiles', icon: Code2, targetId: 'developer-profiles' },
   { label: 'Contact', icon: Mail, targetId: 'contact' },
 ];
 
-export default function FloatingDock({ recruiterMode = false }) {
+export default function FloatingDock() {
   const [activeSection, setActiveSection] = useState('home');
   const [hoveredIndex, setHoveredIndex] = useState(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
 
-  // Keep dock items stable to maintain layout navigation
-  const currentDockItems = dockItems;
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Scroll Progress Bar Setup
   const { scrollYProgress } = useScroll();
@@ -31,13 +37,13 @@ export default function FloatingDock({ recruiterMode = false }) {
   // Track active section on scroll
   useEffect(() => {
     const handleScroll = () => {
-      const sections = currentDockItems.map(item => document.getElementById(item.targetId));
+      const sections = dockItems.map(item => document.getElementById(item.targetId));
       const scrollPosition = window.scrollY + window.innerHeight / 3;
 
       for (let i = sections.length - 1; i >= 0; i--) {
         const section = sections[i];
         if (section && scrollPosition >= section.offsetTop) {
-          setActiveSection(currentDockItems[i].targetId);
+          setActiveSection(dockItems[i].targetId);
           break;
         }
       }
@@ -45,7 +51,7 @@ export default function FloatingDock({ recruiterMode = false }) {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [currentDockItems]);
+  }, []);
 
   const scrollToSection = (id) => {
     const element = document.getElementById(id);
@@ -63,21 +69,22 @@ export default function FloatingDock({ recruiterMode = false }) {
       />
 
       {/* Floating Dock */}
-      <div className="fixed bottom-6 left-0 right-0 mx-auto w-fit z-40 px-4">
+      <div className="fixed bottom-4 sm:bottom-6 left-0 right-0 mx-auto w-fit max-w-[calc(100vw-1rem)] z-40 px-1 sm:px-4">
         <motion.div 
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-          className="glassmorphism-dock px-4 py-3 rounded-2xl flex items-end gap-4"
+          className="glassmorphism-dock px-2.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl flex items-end gap-1.5 sm:gap-4 overflow-x-auto scrollbar-none"
         >
-          {currentDockItems.map((item, idx) => {
+          {dockItems.map((item, idx) => {
             const Icon = item.icon;
             const isActive = activeSection === item.targetId;
             const isHovered = hoveredIndex === idx;
 
-            // Calculate scaling values dynamically based on proximity (simulated simple dock scale)
-            let size = 48; // default size in px
-            if (hoveredIndex !== null) {
+            // Calculate scaling values dynamically based on proximity
+            const baseSize = isMobile ? 36 : 48;
+            let size = baseSize;
+            if (!isMobile && hoveredIndex !== null) {
               const dist = Math.abs(hoveredIndex - idx);
               if (dist === 0) size = 62;
               else if (dist === 1) size = 54;
@@ -86,10 +93,10 @@ export default function FloatingDock({ recruiterMode = false }) {
             return (
               <div
                 key={item.targetId}
-                className="relative flex flex-col items-center justify-end"
+                className="relative flex flex-col items-center justify-end flex-shrink-0"
                 onMouseEnter={() => setHoveredIndex(idx)}
                 onMouseLeave={() => setHoveredIndex(null)}
-                style={{ height: '70px' }} // fixed height to prevent dock items jumping up
+                style={{ height: isMobile ? '44px' : '70px' }} // fixed height to prevent dock items jumping up
               >
                 {/* Tooltip */}
                 <motion.div
@@ -108,6 +115,8 @@ export default function FloatingDock({ recruiterMode = false }) {
                 {/* Dock Button */}
                 <motion.button
                   onClick={() => scrollToSection(item.targetId)}
+                  aria-label={item.label}
+                  title={item.label}
                   animate={{
                     width: size,
                     height: size,

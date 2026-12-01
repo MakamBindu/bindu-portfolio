@@ -28,14 +28,20 @@ const getTimestamp = () => {
 
 export default function ChatbotWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [isBooting, setIsBooting] = useState(false);
-  const [bootLines, setBootLines] = useState([]);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => [
+    { 
+      id: 1, 
+      sender: 'bot', 
+      text: "SYSTEM INITIALIZED. Welcome to BIN_BOT v2.0.\nPortfolio Intelligence Assistant.\n\nAsk me anything about Bindu's projects, skills, experience, or goals. Type /help to see command line manual.",
+      timestamp: getTimestamp()
+    }
+  ]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [terminalCursor, setTerminalCursor] = useState('▊');
 
   const messagesEndRef = useRef(null);
+  const nextIdRef = useRef(2);
 
   // Blinking terminal cursor interval
   useEffect(() => {
@@ -48,60 +54,13 @@ export default function ChatbotWidget() {
   // Auto-scroll when messages or states change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isBooting, isTyping]);
-
-  // Trigger booting when chat window is opened
-  useEffect(() => {
-    if (isOpen) {
-      setIsBooting(true);
-      setBootLines([]);
-      
-      const lines = [
-        "Initializing Portfolio Assistant...",
-        "Loading Projects Data...",
-        "Loading Skills Database...",
-        "Loading Verification Credentials...",
-        "Ready."
-      ];
-      
-      let timerIds = [];
-      lines.forEach((line, index) => {
-        const id = setTimeout(() => {
-          setBootLines(prev => [...prev, line]);
-          if (index === lines.length - 1) {
-            setTimeout(() => {
-              setIsBooting(false);
-            }, 500);
-          }
-        }, (index + 1) * 220);
-        timerIds.push(id);
-      });
-
-      return () => {
-        timerIds.forEach(clearTimeout);
-      };
-    }
-  }, [isOpen]);
-
-  // Set initial welcome message once booting is done
-  useEffect(() => {
-    if (isOpen && !isBooting && messages.length === 0) {
-      setMessages([
-        { 
-          id: 1, 
-          sender: 'bot', 
-          text: "SYSTEM INITIALIZED. Welcome to BIN_BOT v2.0.\nPortfolio Intelligence Assistant.\n\nAsk me anything about Bindu's projects, skills, experience, or goals. Type /help to see command line manual.",
-          timestamp: getTimestamp()
-        }
-      ]);
-    }
-  }, [isOpen, isBooting, messages]);
+  }, [messages, isTyping]);
 
   const handleSendMessage = (text) => {
     if (!text.trim()) return;
 
-    // Add user message
-    const userMsg = { id: Date.now(), sender: 'user', text, timestamp: getTimestamp() };
+    const userMsgId = nextIdRef.current++;
+    const userMsg = { id: userMsgId, sender: 'user', text, timestamp: getTimestamp() };
     setMessages(prev => [...prev, userMsg]);
     setInputValue('');
     setIsTyping(true);
@@ -109,9 +68,10 @@ export default function ChatbotWidget() {
     // Simulate AI response delay with processing feedback
     setTimeout(() => {
       const responseText = generateBotResponse(text);
-      setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'bot', text: responseText, timestamp: getTimestamp() }]);
+      const botMsgId = nextIdRef.current++;
+      setMessages(prev => [...prev, { id: botMsgId, sender: 'bot', text: responseText, timestamp: getTimestamp() }]);
       setIsTyping(false);
-    }, 1000);
+    }, 700);
   };
 
   const getAboutResponse = () => {
@@ -268,7 +228,7 @@ Here is what makes Bindu a strong candidate for engineering teams:
 
 1. Practical Full-Stack Experience: Internship completed at CodeAlpha, building production-grade MERN features.
 2. Structured Academic Record: Cumulative CGPA of 8.78 at VIT-AP, demonstrating strong foundations.
-3. Problem-Solving Focus: Solved 500+ coding challenges on LeetCode/HackerRank in Java.
+3. Problem-Solving Focus: Actively practicing Java & Data Structures & Algorithms on LeetCode, CodeChef, and HackerRank.
 4. Modern Technology Competency: High proficiency in React, Node, Express, SQL, and Git workflows.
 5. Self-Starter: Proactively learning Python, Generative AI integration, and System Design paradigms.`;
   };
@@ -539,31 +499,8 @@ What would you like to inspect? (Try \`/help\` or use the quick buttons below.)`
             {/* Terminal Scanline Overlay */}
             <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(to_bottom,rgba(255,255,255,0.1)_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px]" />
 
-            {/* Booting Loader or Main History Frame */}
-            {isBooting ? (
-              <div className="flex-1 overflow-y-auto p-6 font-mono text-xs text-cyber-cyan space-y-3 bg-[#03060d]/90">
-                <div className="flex items-center gap-2 text-cyber-purple border-b border-cyber-purple/20 pb-2 mb-2">
-                  <Terminal className="w-4 h-4 animate-pulse" />
-                  <span>INITIALIZING BOOT SEQUENCE...</span>
-                </div>
-                {bootLines.map((line, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <span className="text-cyber-purple font-bold font-mono">[OK]</span>
-                    <span>{line}</span>
-                    {idx === bootLines.length - 1 && idx < 4 && (
-                      <span className="animate-pulse text-cyber-cyan font-bold">{terminalCursor}</span>
-                    )}
-                  </div>
-                ))}
-                {bootLines.length === 5 && (
-                  <div className="pt-4 text-cyber-green font-bold flex items-center gap-1.5 animate-pulse">
-                    <span>➔ TERMINAL SESSION READY.</span>
-                  </div>
-                )}
-              </div>
-            ) : (
-              /* Chat History */
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 font-mono text-xs scrollbar-thin">
+            {/* Chat History */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 font-mono text-xs scrollbar-thin">
                 {messages.map((msg, idx) => (
                   <div 
                     key={msg.id} 
@@ -618,7 +555,6 @@ What would you like to inspect? (Try \`/help\` or use the quick buttons below.)`
                 )}
                 <div ref={messagesEndRef} />
               </div>
-            )}
 
             {/* Quick Option Prompts */}
             <div className="p-3 border-t border-cyber-purple/15 bg-black/20 flex flex-wrap gap-1.5 justify-start max-h-24 overflow-y-auto">

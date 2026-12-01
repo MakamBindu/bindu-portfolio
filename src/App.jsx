@@ -7,12 +7,10 @@ import {
   Download, 
   ExternalLink, 
   Command, 
-  Check, 
   FolderGit2, 
   Award, 
   GraduationCap, 
-  Sparkles,
-  Sliders
+  Sparkles
 } from 'lucide-react';
 import BackgroundEffect from './components/BackgroundEffect';
 import FloatingDock from './components/FloatingDock';
@@ -24,65 +22,12 @@ import Skills from './sections/Skills';
 import Projects from './sections/Projects';
 import Experience from './sections/Experience';
 import Certifications from './sections/Certifications';
-import Stats from './sections/Stats';
 import DeveloperProfiles from './sections/DeveloperProfiles';
-import GithubActivity from './sections/GithubActivity';
 import Contact from './sections/Contact';
 import { portfolioConfig } from './config/portfolioConfig';
 
-// Cursor follower glow effect component
-function CursorGlow() {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    if (isTouch) return;
-
-    const handleMouseMove = (e) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-      setVisible(true);
-    };
-
-    const handleMouseLeave = () => setVisible(false);
-    const handleMouseEnter = () => setVisible(true);
-
-    window.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseleave', handleMouseLeave);
-    document.addEventListener('mouseenter', handleMouseEnter);
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      document.removeEventListener('mouseenter', handleMouseEnter);
-    };
-  }, []);
-
-  if (!visible) return null;
-
-  return (
-    <div 
-      className="fixed inset-0 pointer-events-none z-30 overflow-hidden hidden md:block"
-      style={{ mixBlendMode: 'screen' }}
-    >
-      <div 
-        className="w-[250px] h-[250px] rounded-full bg-cyber-purple/5 border border-cyber-purple/5 blur-[50px] absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-75"
-        style={{ 
-          left: `${position.x}px`, 
-          top: `${position.y}px`,
-        }}
-      />
-    </div>
-  );
-}
-
 export default function App() {
-  const [loading, setLoading] = useState(true);
-  const [loadingLines, setLoadingLines] = useState([]);
   const [pathname, setPathname] = useState(window.location.pathname);
-  
-  // Premium custom states
-  const [recruiterMode, setRecruiterMode] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -118,7 +63,7 @@ export default function App() {
 
   // Dynamic Tab Title update based on section visibility
   useEffect(() => {
-    if (loading || (pathname !== '/' && pathname !== '' && pathname !== '/index.html')) return;
+    if (pathname !== '/' && pathname !== '' && pathname !== '/index.html') return;
 
     const sections = [
       { id: 'home', title: 'Home' },
@@ -129,7 +74,6 @@ export default function App() {
       { id: 'experience', title: 'Timeline' },
       { id: 'certifications', title: 'Certificates' },
       { id: 'developer-profiles', title: 'Profiles' },
-      { id: 'github-activity', title: 'Telemetry' },
       { id: 'contact', title: 'Contact' }
     ];
 
@@ -158,7 +102,7 @@ export default function App() {
         const el = document.getElementById(s.id);
         if (el) observer.observe(el);
       });
-    }, 600);
+    }, 300);
 
     return () => {
       clearTimeout(timer);
@@ -169,48 +113,26 @@ export default function App() {
         });
       }
     };
-  }, [loading, pathname]);
-
-  // Fast preloader with session skip
-  useEffect(() => {
-    if (pathname !== '/' && pathname !== '' && pathname !== '/index.html') {
-      setLoading(false);
-      return;
-    }
-
-    if (sessionStorage.getItem('portfolio_preloaded') === 'true') {
-      setLoading(false);
-      return;
-    }
-
-    const lines = [
-      "SYSTEM_BOOT: INITIALIZING CYBER SHIELD...",
-      "LOAD_MODULE: PRE-RENDERING CORE ARSENAL...",
-      "UPLINK: SECURING VERIFIED CREDENTIAL HUB...",
-      "SYSTEM_ONLINE: PORTFOLIO READY // COMPILING SUCCESS"
-    ];
-
-    let currentLine = 0;
-    const interval = setInterval(() => {
-      if (currentLine < lines.length) {
-        setLoadingLines((prev) => [...prev, lines[currentLine]]);
-        currentLine++;
-      } else {
-        clearInterval(interval);
-        sessionStorage.setItem('portfolio_preloaded', 'true');
-        setTimeout(() => setLoading(false), 300);
-      }
-    }, 280);
-
-    return () => clearInterval(interval);
   }, [pathname]);
+
+  const openPalette = () => {
+    setSearchQuery('');
+    setPaletteIndex(0);
+    setShowPalette(true);
+  };
 
   // Keyboard shortcut Ctrl + K listener
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
-        setShowPalette(prev => !prev);
+        setShowPalette(prev => {
+          if (!prev) {
+            setSearchQuery('');
+            setPaletteIndex(0);
+          }
+          return !prev;
+        });
       }
       if (e.key === 'Escape') {
         setShowPalette(false);
@@ -221,51 +143,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Keyboard navigation listener (ArrowUp and ArrowDown)
-  useEffect(() => {
-    const handleArrowScroll = (e) => {
-      // Discard keybinds if an input/textarea has focus
-      const activeTag = document.activeElement?.tagName.toLowerCase();
-      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || showPalette || showResumeModal) return;
-
-      const activeSections = recruiterMode
-        ? ['about', 'skills', 'projects', 'certifications', 'contact']
-        : ['home', 'about', 'skills', 'projects', 'experience', 'certifications', 'stats', 'contact'];
-
-      const scrollPos = window.scrollY + window.innerHeight / 3;
-      let currentIndex = 0;
-
-      for (let i = activeSections.length - 1; i >= 0; i--) {
-        const secEl = document.getElementById(activeSections[i]);
-        if (secEl && scrollPos >= secEl.offsetTop) {
-          currentIndex = i;
-          break;
-        }
-      }
-
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        const nextIdx = Math.min(currentIndex + 1, activeSections.length - 1);
-        const target = document.getElementById(activeSections[nextIdx]);
-        target?.scrollIntoView({ behavior: 'smooth' });
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        const prevIdx = Math.max(currentIndex - 1, 0);
-        const target = document.getElementById(activeSections[prevIdx]);
-        target?.scrollIntoView({ behavior: 'smooth' });
-      }
-    };
-
-    window.addEventListener('keydown', handleArrowScroll);
-    return () => window.removeEventListener('keydown', handleArrowScroll);
-  }, [recruiterMode, showPalette, showResumeModal]);
-
   // Focus palette input when opened
   useEffect(() => {
     if (showPalette) {
-      setSearchQuery('');
-      setPaletteIndex(0);
-      setTimeout(() => paletteInputRef.current?.focus(), 50);
+      const id = setTimeout(() => paletteInputRef.current?.focus(), 50);
+      return () => clearTimeout(id);
     }
   }, [showPalette]);
 
@@ -284,16 +166,6 @@ export default function App() {
     { name: 'TaskFlow Management System', desc: 'MERN stack drag-and-drop workspace', category: 'Projects', icon: FolderGit2, action: () => scrollToId('projects') },
     { name: 'Verified Certificates Hub', desc: 'CodeAlpha, MathWorks & Newton credentials', category: 'Credentials', icon: Award, action: () => scrollToId('certifications') },
     { name: 'Contact & Hire Channels', desc: 'Send hiring message / social profiles', category: 'General', icon: Terminal, action: () => scrollToId('contact') },
-    { 
-      name: recruiterMode ? 'Deactivate Recruiter Mode' : 'Activate Recruiter Mode', 
-      desc: recruiterMode ? 'Restore full immersive dashboard HUD' : 'Enable streamlined, single-view list resume', 
-      category: 'System', 
-      icon: Sliders,
-      action: () => {
-        setRecruiterMode(!recruiterMode);
-        setShowPalette(false);
-      } 
-    },
     { 
       name: 'Preview Resume PDF', 
       desc: 'View verified CV directly in dashboard', 
@@ -317,7 +189,7 @@ export default function App() {
       setPaletteIndex(prev => Math.min(prev + 1, filteredItems.length - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setPaletteIndex(prev => Math.max(prev - 0, 0));
+      setPaletteIndex(prev => Math.max(prev - 1, 0));
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (filteredItems[paletteIndex]) {
@@ -359,148 +231,64 @@ export default function App() {
   }
 
   return (
-    <>
-      <AnimatePresence mode="wait">
-        {loading ? (
-          /* Preloader Boot Terminal */
-          <motion.div
-            key="preloader"
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="fixed inset-0 z-50 bg-[#030712] flex items-center justify-center p-6"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className="relative min-h-screen w-full flex flex-col bg-[#030712]"
+    >
+      {/* Interactive Particle Background Canvas */}
+      <BackgroundEffect />
+
+      {/* Glowing moving gradient mesh behind background */}
+      <div className="fixed inset-0 gradient-mesh -z-20 pointer-events-none opacity-60" />
+
+      {/* Sticky Professional Navigation Header */}
+      <header className="fixed top-4 left-4 right-4 z-40 flex justify-between items-center pointer-events-none">
+        {/* Left: Availability Badge */}
+        <div className="glassmorphism px-3.5 py-1.5 rounded-full border border-cyber-cyan/20 text-[10px] font-mono text-cyber-cyan flex items-center gap-2 pointer-events-auto shadow-lg backdrop-blur-md">
+          <span className="w-1.5 h-1.5 rounded-full bg-cyber-green animate-pulse" />
+          <span>OPEN FOR OPPORTUNITIES</span>
+        </div>
+
+        {/* Right: Navigation Controls */}
+        <div className="flex items-center gap-2 pointer-events-auto">
+          {/* Search / Command palette trigger */}
+          <button 
+            onClick={openPalette}
+            className="hidden sm:flex items-center gap-1.5 glassmorphism px-3.5 py-1.5 rounded-full text-[10px] font-mono text-gray-400 hover:text-white border border-white/5 hover:border-cyber-purple/40 transition-all cursor-pointer shadow-lg backdrop-blur-md"
           >
-            <div className="max-w-md w-full glassmorphism p-6 md:p-8 rounded-2xl border border-cyber-purple/30 shadow-[0_0_40px_rgba(192,132,252,0.15)] font-mono text-xs text-cyber-cyan leading-relaxed relative overflow-hidden">
-              <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(to_bottom,rgba(255,255,255,0.1)_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px]" />
-              
-              <div className="flex items-center gap-2 border-b border-cyber-purple/20 pb-4 mb-4">
-                <Terminal className="w-4 h-4 text-cyber-purple animate-pulse" />
-                <span className="font-bold text-cyber-purple tracking-widest">BOOT_TERMINAL // V1.2</span>
-              </div>
-              
-              <div className="space-y-2 select-none">
-                {loadingLines.map((line, idx) => (
-                  <div key={idx} className="flex gap-2">
-                    <span className="text-cyber-purple font-bold">&gt;</span>
-                    <span>{line}</span>
-                  </div>
-                ))}
-                {loadingLines.length < 4 && (
-                  <div className="flex gap-2">
-                    <span className="text-cyber-purple font-bold">&gt;</span>
-                    <span className="w-2.5 h-4 bg-cyber-cyan animate-pulse" />
-                  </div>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        ) : (
-          /* Main Developer Portfolio Application */
-          <motion.div
-            key="content"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className="relative min-h-screen w-full flex flex-col bg-[#030712]"
+            <Search className="w-3 h-3" />
+            <span>Search</span>
+            <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-[8px] border border-white/15">Ctrl K</kbd>
+          </button>
+
+          {/* Resume Modal Button */}
+          <button 
+            onClick={() => setShowResumeModal(true)}
+            className="flex items-center gap-1 bg-gradient-to-r from-cyber-purple to-cyber-cyan hover:from-cyber-purple-dark hover:to-cyber-cyan-dark text-black font-semibold text-[10px] font-mono px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(192,132,252,0.3)] transition-all cursor-pointer border-none"
           >
-            {/* Interactive Particle & Cursor Glow Background Canvas */}
-            <BackgroundEffect />
-            <CursorGlow />
+            <span>RESUME</span>
+          </button>
+        </div>
+      </header>
 
-            {/* Glowing moving gradient mesh behind background */}
-            <div className="fixed inset-0 gradient-mesh -z-20 pointer-events-none opacity-60" />
+      {/* Application Scroll Sections */}
+      <main className="flex-1 w-full pb-32">
+        <Hero />
+        <About />
+        <RecruiterQuickView />
+        <Skills />
+        <Projects />
+        <Experience />
+        <Certifications />
+        <DeveloperProfiles />
+        <Contact />
+      </main>
 
-            {/* Sticky Professional Navigation Header */}
-            <header className="fixed top-4 left-4 right-4 z-40 flex justify-between items-center pointer-events-none">
-              {/* Left: Brand/Status Badge */}
-              <div className="glassmorphism px-3.5 py-1.5 rounded-full border border-cyber-cyan/20 text-[10px] font-mono text-cyber-cyan flex items-center gap-2 pointer-events-auto shadow-lg backdrop-blur-md">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyber-green animate-pulse" />
-                <span>SYS_STATUS: READY</span>
-              </div>
-
-              {/* Right: Premium Navigation Widget Controls */}
-              <div className="flex items-center gap-2 pointer-events-auto">
-                {/* Search / Command palette trigger */}
-                <button 
-                  onClick={() => setShowPalette(true)}
-                  className="hidden sm:flex items-center gap-1.5 glassmorphism px-3.5 py-1.5 rounded-full text-[10px] font-mono text-gray-400 hover:text-white border border-white/5 hover:border-cyber-purple/40 transition-all cursor-pointer shadow-lg backdrop-blur-md"
-                >
-                  <Search className="w-3 h-3" />
-                  <span>Search</span>
-                  <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-[8px] border border-white/15">Ctrl K</kbd>
-                </button>
-
-                {/* Recruiter Mode Switch */}
-                <button 
-                  onClick={() => setRecruiterMode(!recruiterMode)}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-mono border transition-all cursor-pointer shadow-lg backdrop-blur-md ${
-                    recruiterMode 
-                      ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan shadow-[0_0_12px_rgba(34,211,238,0.25)]' 
-                      : 'glassmorphism border-white/5 text-gray-400 hover:text-white hover:border-cyber-purple/30'
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${recruiterMode ? 'bg-cyber-cyan animate-pulse' : 'bg-gray-500'}`} />
-                  <span>{recruiterMode ? 'RECRUITER: ON' : 'RECRUITER MODE'}</span>
-                </button>
-
-                {/* Resume Modal Button */}
-                <button 
-                  onClick={() => setShowResumeModal(true)}
-                  className="flex items-center gap-1 bg-gradient-to-r from-cyber-purple to-cyber-cyan hover:from-cyber-purple-dark hover:to-cyber-cyan-dark text-black font-semibold text-[10px] font-mono px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(192,132,252,0.3)] transition-all cursor-pointer border-none"
-                >
-                  <span>RESUME</span>
-                </button>
-              </div>
-            </header>
-
-            {/* Recruiter Mode Status Banner */}
-            {recruiterMode && (
-              <div className="fixed top-18 left-0 right-0 z-30 mx-auto w-fit pointer-events-none px-4">
-                <motion.div 
-                  initial={{ y: -50, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  className="glassmorphism border-cyber-cyan/35 px-4 py-1.5 rounded-xl text-[9px] font-mono text-cyber-cyan shadow-[0_0_15px_rgba(34,211,238,0.1)] flex items-center gap-2"
-                >
-                  <span className="w-1.5 h-1.5 bg-cyber-cyan rounded-full animate-ping" />
-                  <span>[RECRUITER MODE ACTIVE]: FILTERING STREAMLINED RESUME DATA SECTIONS</span>
-                </motion.div>
-              </div>
-            )}
-
-            {/* Application Scroll Sections */}
-            <main className="flex-1 w-full pb-32">
-              <Hero />
-              {recruiterMode ? (
-                <>
-                  <RecruiterQuickView />
-                  <About />
-                  <Skills />
-                  <Projects />
-                  <Experience />
-                  <Certifications />
-                  <Stats />
-                  <DeveloperProfiles />
-                  <GithubActivity />
-                  <Contact />
-                </>
-              ) : (
-                <>
-                  <About />
-                  <RecruiterQuickView />
-                  <Skills />
-                  <Projects />
-                  <Experience />
-                  <Certifications />
-                  <Stats />
-                  <DeveloperProfiles />
-                  <GithubActivity />
-                  <Contact />
-                </>
-              )}
-            </main>
-
-            {/* Navigation & AI Assistant Floating Elements */}
-            <FloatingDock recruiterMode={recruiterMode} />
-            <ChatbotWidget />
+      {/* Navigation & AI Assistant Floating Elements */}
+      <FloatingDock />
+      <ChatbotWidget />
 
             {/* Custom Footer */}
             <footer className="w-full py-8 border-t border-white/5 bg-[#050914] text-center font-mono text-[9px] md:text-xs text-gray-500 tracking-wider z-10">
@@ -557,7 +345,7 @@ export default function App() {
                   </a>
                 </div>
 
-                <span className="text-cyber-purple">SYS_PORTFOLIO // SECURE_SHA256_ENCRYPTED</span>
+                <span className="text-cyber-purple">BUILT WITH REACT • TAILWIND • FRAMER MOTION</span>
               </div>
             </footer>
 
@@ -718,8 +506,5 @@ export default function App() {
             </AnimatePresence>
 
           </motion.div>
-        )}
-      </AnimatePresence>
-    </>
   );
 }

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   GraduationCap, 
@@ -137,7 +136,7 @@ export default function Experience() {
 
       {/* Header */}
       <div className="flex flex-col items-center mb-12 text-center">
-        <span className="text-xs font-mono tracking-widest text-cyber-cyan mb-2">04 / MILESTONES</span>
+        <span className="text-xs font-mono tracking-widest text-cyber-cyan mb-2">05 / MILESTONES</span>
         <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight">
           GROWTH & <span className="bg-gradient-to-r from-cyber-purple to-cyber-cyan bg-clip-text text-transparent">JOURNEY</span>
         </h2>

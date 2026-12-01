@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, RefreshCw, Code2 } from 'lucide-react';
+import { ExternalLink, Code2 } from 'lucide-react';
 import { portfolioConfig } from '../config/portfolioConfig';
 
 const GithubIcon = ({ className }) => (
@@ -28,24 +28,6 @@ const HackerRankIcon = ({ className }) => (
   </svg>
 );
 
-const CodeforcesIcon = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M4.5 7.5h3v13.5h-3zM10.5 3h3v18h-3zM16.5 10.5h3v10.5h-3z" />
-  </svg>
-);
-
-const GeeksforGeeksIcon = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.8 14.5c-1.8 0-3.3-1.5-3.3-3.3s1.5-3.3 3.3-3.3c1 0 1.9.4 2.5 1.1l-1.2 1.2c-.3-.4-.8-.6-1.3-.6-.9 0-1.7.8-1.7 1.7 0 .9.8 1.7 1.7 1.7.5 0 1-.2 1.3-.6l1.2 1.2c-.6.7-1.5 1.1-2.5 1.1zm3.8-3.3c0-.9.8-1.7 1.7-1.7.5 0 1 .2 1.3.6l1.2-1.2c-.6-.7-1.5-1.1-2.5-1.1-1.8 0-3.3 1.5-3.3 3.3s1.5 3.3 3.3 3.3c1 0 1.9-.4 2.5-1.1l-1.2-1.2c-.3.4-.8.6-1.3.6-.9 0-1.7-.8-1.7-1.7z" />
-  </svg>
-);
-
-const DevpostIcon = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 14h-3V8h3c2.2 0 4 1.8 4 4s-1.8 4-4 4z" />
-  </svg>
-);
-
 const iconMap = {
   Github: GithubIcon,
   github: GithubIcon,
@@ -54,23 +36,13 @@ const iconMap = {
   LeetCode: LeetCodeIcon,
   leetcode: LeetCodeIcon,
   HackerRank: HackerRankIcon,
-  hackerrank: HackerRankIcon,
-  Codeforces: CodeforcesIcon,
-  codeforces: CodeforcesIcon,
-  GeeksforGeeks: GeeksforGeeksIcon,
-  geeksforgeeks: GeeksforGeeksIcon,
-  Devpost: DevpostIcon,
-  devpost: DevpostIcon
+  hackerrank: HackerRankIcon
 };
 
 export default function DeveloperProfiles() {
   const [profiles, setProfiles] = useState(portfolioConfig.developerProfiles);
-  const [syncTime, setSyncTime] = useState('');
 
   useEffect(() => {
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setSyncTime(now);
-
     // Fetch live statistics dynamically for GitHub
     const githubUsername = portfolioConfig.socials.githubUsername;
     fetch(`https://api.github.com/users/${githubUsername}`)
@@ -103,28 +75,16 @@ export default function DeveloperProfiles() {
       <div className="absolute left-1/4 top-1/4 w-[300px] h-[300px] bg-cyber-pink/5 rounded-full blur-[100px] pointer-events-none" />
 
       {/* Header */}
-      <div className="flex flex-col items-center mb-16 text-center">
-        <span className="text-xs font-mono tracking-widest text-cyber-cyan mb-2">07 / COMPETITIVE</span>
+      <div className="flex flex-col items-center mb-14 text-center">
+        <span className="text-xs font-mono tracking-widest text-cyber-cyan mb-2">07 / PROFILES</span>
         <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight">
           DEVELOPER <span className="bg-gradient-to-r from-cyber-purple via-cyber-pink to-cyber-cyan bg-clip-text text-transparent">PROFILES</span>
         </h2>
         <div className="w-16 h-1 bg-gradient-to-r from-cyber-purple to-cyber-cyan mt-4 rounded-full" />
       </div>
 
-      {/* Sync Status Banner */}
-      <div className="flex justify-between items-center mb-8 px-2 font-mono text-[10px]">
-        <div className="flex items-center gap-1.5 text-cyber-green">
-          <span className="w-2 h-2 rounded-full bg-cyber-green animate-pulse" />
-          <span>PROFILE AUTO-SYNC SYSTEM ACTIVE</span>
-        </div>
-        <div className="text-gray-500 flex items-center gap-1.5">
-          <RefreshCw className="w-3 h-3 text-cyber-cyan animate-spin-slow" />
-          <span>LAST SYNCED: {syncTime || "June 2026"}</span>
-        </div>
-      </div>
-
       {/* Profiles Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {profiles.map((profile, idx) => {
           const Icon = iconMap[profile.iconName] || Code2;
           return (
@@ -148,9 +108,9 @@ export default function DeveloperProfiles() {
                   
                   {/* Status badge */}
                   <span className={`text-[8px] font-mono px-2 py-0.5 rounded bg-black/50 border border-white/10 ${
-                    profile.status === "LIVE DATA" ? "text-cyber-green border-cyber-green/20" : "text-gray-500"
+                    profile.status === "LIVE DATA" ? "text-cyber-green border-cyber-green/20" : "text-gray-400"
                   }`}>
-                    {profile.status === "LIVE DATA" ? "LIVE DATA" : "STANDBY"}
+                    {profile.status === "LIVE DATA" ? "LIVE DATA" : profile.status.toUpperCase()}
                   </span>
                 </div>
 
@@ -171,28 +131,16 @@ export default function DeveloperProfiles() {
 
               {/* Action Button & Tooltip */}
               <div className="mt-6">
-                {profile.link !== "#" ? (
-                  <a
-                    href={profile.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2 rounded-xl bg-black/40 hover:bg-white/5 border border-white/10 hover:border-white/20 text-gray-300 hover:text-white text-[10px] font-mono flex items-center justify-center gap-1.5 transition-all group-hover:shadow-[0_0_10px_rgba(255,255,255,0.05)]"
-                    title={profile.tooltip}
-                  >
-                    <span>Launch Profile</span>
-                    <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </a>
-                ) : (
-                  <div className="w-full py-2 rounded-xl bg-black/10 border border-white/5 text-gray-600 text-[10px] font-mono flex items-center justify-center gap-1.5 cursor-not-allowed">
-                    <span>Coming Soon</span>
-                  </div>
-                )}
-                
-                {profile.status !== "LIVE DATA" && (
-                  <span className="text-[7.5px] font-mono text-gray-500 mt-2 block text-center uppercase tracking-wider">
-                    {profile.status}
-                  </span>
-                )}
+                <a
+                  href={profile.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 rounded-xl bg-black/40 hover:bg-white/5 border border-white/10 hover:border-white/20 text-gray-300 hover:text-white text-[10px] font-mono flex items-center justify-center gap-1.5 transition-all group-hover:shadow-[0_0_10px_rgba(255,255,255,0.05)]"
+                  title={profile.tooltip}
+                >
+                  <span>View Profile</span>
+                  <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </a>
               </div>
             </motion.div>
           );

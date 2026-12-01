@@ -4,7 +4,6 @@ import {
   ArrowRight, 
   Terminal, 
   ChevronDown, 
-  FileText, 
   Download, 
   Eye, 
   Code2, 
@@ -62,8 +61,10 @@ export default function Hero() {
     if (!isDeleting && displayText === currentTitle) {
       timer = setTimeout(() => setIsDeleting(true), 2200);
     } else if (isDeleting && displayText === '') {
-      setIsDeleting(false);
-      setTitleIdx((prev) => (prev + 1) % titles.length);
+      timer = setTimeout(() => {
+        setIsDeleting(false);
+        setTitleIdx((prev) => (prev + 1) % titles.length);
+      }, 0);
     } else {
       timer = setTimeout(() => {
         setDisplayText(

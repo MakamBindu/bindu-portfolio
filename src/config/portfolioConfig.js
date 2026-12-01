@@ -103,54 +103,6 @@ export const portfolioConfig = {
         { label: "Focus", value: "Java & Algorithms" },
         { label: "Role", value: "Student Programmer" }
       ]
-    },
-    {
-      name: "Codeforces",
-      username: "Upcoming",
-      link: "#",
-      iconName: "Codeforces",
-      color: "from-blue-600/20 to-blue-600/5",
-      borderColor: "border-blue-600/30",
-      textColor: "text-blue-400",
-      tooltip: "Codeforces Account - Coming Soon",
-      status: "Future Focus",
-      isLive: false,
-      stats: [
-        { label: "Status", value: "Upcoming" },
-        { label: "Goal", value: "Div 3 Contests" }
-      ]
-    },
-    {
-      name: "GeeksforGeeks",
-      username: "Upcoming",
-      link: "#",
-      iconName: "GeeksforGeeks",
-      color: "from-green-600/20 to-green-600/5",
-      borderColor: "border-green-600/30",
-      textColor: "text-green-400",
-      tooltip: "GeeksforGeeks Account - Coming Soon",
-      status: "Future Focus",
-      isLive: false,
-      stats: [
-        { label: "Status", value: "Upcoming" },
-        { label: "Focus", value: "Interview Prep Articles" }
-      ]
-    },
-    {
-      name: "Devpost",
-      username: "Upcoming",
-      link: "#",
-      iconName: "Devpost",
-      color: "from-cyan-600/20 to-cyan-600/5",
-      borderColor: "border-cyan-600/30",
-      textColor: "text-cyan-400",
-      tooltip: "Devpost Account - Coming Soon",
-      status: "Future Focus",
-      isLive: false,
-      stats: [
-        { label: "Status", value: "Upcoming" },
-        { label: "Focus", value: "Hackathon Submissions" }
-      ]
     }
   ],
   
@@ -186,13 +138,7 @@ export const portfolioConfig = {
       languages: ["Java (Primary)", "JavaScript", "Python (AI Bootcamp)", "C/C++"],
       databases: ["MongoDB", "SQL (Newton School Certified)", "MySQL"],
       tools: ["Git & GitHub", "VS Code", "Postman", "Vite"]
-    },
-    learningBadges: [
-      { name: "Java & DSA", state: "Active Focus", progress: 85 },
-      { name: "Python for AI", state: "Learning", progress: 60 },
-      { name: "Agentic Systems", state: "Exploring", progress: 45 },
-      { name: "System Design", state: "Upcoming Goal", progress: 25 }
-    ]
+    }
   },
   
   projects: [

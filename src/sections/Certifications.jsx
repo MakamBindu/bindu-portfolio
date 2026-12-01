@@ -9,8 +9,6 @@ import {
   ZoomIn, 
   ZoomOut, 
   CheckCircle,
-  FileText,
-  Calendar,
   BookOpen
 } from 'lucide-react';
 
@@ -119,7 +117,7 @@ export default function Certifications() {
 
       {/* Header */}
       <div className="flex flex-col items-center mb-16 text-center">
-        <span className="text-xs font-mono tracking-widest text-cyber-purple mb-2">05 / VERIFICATIONS</span>
+        <span className="text-xs font-mono tracking-widest text-cyber-purple mb-2">06 / VERIFICATIONS</span>
         <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight">
           CREDENTIALS & <span className="bg-gradient-to-r from-cyber-purple to-cyber-cyan bg-clip-text text-transparent">ACHIEVEMENTS</span>
         </h2>
@@ -156,7 +154,7 @@ export default function Certifications() {
           </div>
           <div className="w-[1px] h-8 bg-white/5 hidden md:block" />
           <div className="text-center">
-            <p className="text-cyber-green font-bold text-lg">2</p>
+            <p className="text-cyber-green font-bold text-lg">5</p>
             <p className="text-[10px] text-gray-500">Projects</p>
           </div>
           <div className="w-[1px] h-8 bg-white/5 hidden md:block" />

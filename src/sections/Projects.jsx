@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, Sparkles, X, Code2, Globe, Info, BookOpen, Layers } from 'lucide-react';
+import { Sparkles, X, Code2, Globe, Info, BookOpen, Layers } from 'lucide-react';
 
 const GithubIcon = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -15,6 +15,7 @@ const projectsList = [
     title: "TravelMithra",
     subtitle: "Smart Travel Assistance Platform",
     image: "/travelmithra.png",
+    github: "https://github.com/MakamBindu/travelmithra",
     tags: ["React", "Node.js", "Express.js", "MongoDB", "Socket.io"],
     isOngoing: true,
     problemStatement: "Traditional tourism platforms lack personalized, safe, and cost-effective local coordination. Travelers face language barriers, exaggerated pricing, and safety concerns when exploring new regions.",
@@ -39,6 +40,7 @@ const projectsList = [
     title: "TaskFlow",
     subtitle: "MERN Project Management System",
     image: "/taskflow.png",
+    github: "https://github.com/MakamBindu/codealpha_tasks-taskflow-project-management-",
     tags: ["MongoDB", "Express.js", "React", "Node.js", "JWT"],
     problemStatement: "Teams struggle to coordinate project schedules across disjointed channels, leading to missed deadlines and untracked individual task assignments.",
     architecture: "SaaS-style Model-View-Controller setup: Frontend state managers connect to secure JWT authorization endpoints, loading workspace data from relational-style MongoDB document structures.",
@@ -62,6 +64,7 @@ const projectsList = [
     title: "LuxeCart",
     subtitle: "E-Commerce Web Application",
     image: "/lukecart.png",
+    github: "https://github.com/MakamBindu/codealpha_tasks-simple-ecommerce-store-",
     tags: ["HTML5", "CSS3", "JavaScript", "Python", "Node.js"],
     problemStatement: "Generic storefronts lack robust client-side state synchronization, leading to broken cart flows and complex admin workflows.",
     architecture: "Modular Client-Server: Vanilla HTML/JS frontend using localized reactive sessions linked to back-end product catalog directories and SQL-configured inventories.",
@@ -85,6 +88,7 @@ const projectsList = [
     title: "TravelEase",
     subtitle: "Multi-Transport Booking Web Application",
     image: "/travelease.png",
+    github: "https://github.com/MakamBindu/smart-transit-booking",
     tags: ["TypeScript", "React", "Node.js", "Express.js", "MongoDB"],
     problemStatement: "Commuters have to navigate separate platforms to book bus and train tickets, while also ordering meals for their travel stations.",
     architecture: "Type-Safe MERN Stack: TypeScript interfaces define strict data contracts across React hooks and backend Express schemas, communicating with MongoDB.",
@@ -108,6 +112,7 @@ const projectsList = [
     title: "Student Chatbot",
     subtitle: "Interactive Education Assistant",
     image: "/studentchatbot.png",
+    github: "https://github.com/MakamBindu/Studentchatbot",
     tags: ["HTML5", "CSS3", "JavaScript", "Chatbot UI"],
     problemStatement: "University portal users struggle to find quick answers regarding academic schedules, syllabus resources, and campus directions.",
     architecture: "Responsive Client Widget: Built on clean CSS layouts and localized event triggers that feed queries into a fast, client-side indexing index.",
@@ -148,7 +153,7 @@ export default function Projects() {
 
       {/* Header */}
       <div className="flex flex-col items-center mb-12 text-center">
-        <span className="text-xs font-mono tracking-widest text-cyber-cyan mb-2">03 / CREATIONS</span>
+        <span className="text-xs font-mono tracking-widest text-cyber-cyan mb-2">04 / CREATIONS</span>
         <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight">
           FEATURED <span className="bg-gradient-to-r from-cyber-purple to-cyber-cyan bg-clip-text text-transparent">PROJECTS</span>
         </h2>
@@ -539,7 +544,7 @@ export default function Projects() {
                   GitHub Repository
                 </a>
                 
-                {selectedProject.live !== '#' && (
+                {selectedProject.live && selectedProject.live !== '#' && (
                   <a
                     href={selectedProject.live}
                     target="_blank"
